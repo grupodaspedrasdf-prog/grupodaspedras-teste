@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ouvir os sons — Pedras TESTE</title>
+<style>
+body{background:#0F172A;color:#F8FAFC;font-family:system-ui,sans-serif;padding:20px;max-width:420px;margin:auto}
+h1{font-size:20px} p{color:#94A3B8;font-size:14px}
+button{display:block;width:100%;margin:12px 0;padding:18px;font-size:18px;border:0;border-radius:12px;background:#D97706;color:#0F172A;font-weight:700}
+</style></head><body>
+<h1>Ouvir os sons</h1>
+<p>Toque para ouvir cada um. Aumente o volume do celular.</p>
+<button onclick="somGato()">Gato (agudo e curto)</button>
+<button onclick="somAleijado()">Gato Aleijado (grave e longo)</button>
+<button onclick="somVitoria()">Vitória</button>
+<button onclick="somReiniciada()">Partida reiniciada (frustração)</button>
+<script>
+/* ---------------- som ---------------- */
+let ctxAudio=null, master=null, somLigado=true;
+try{ somLigado = localStorage.getItem('pedras-som') !== 'off'; }catch(e){}
+function audio(){
+  if(!ctxAudio){
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
+    ctxAudio = new AC();
+    master = ctxAudio.createGain(); master.gain.value = .9; master.connect(ctxAudio.destination);
+  }
+  if(ctxAudio.state === 'suspended') ctxAudio.resume();
+  return ctxAudio;
+}
+function toggleSom(){
+  somLigado = !somLigado;
+  try{ localStorage.setItem('pedras-som', somLigado?'on':'off'); }catch(e){}
+  renderSom(); if(somLigado) somGato();
+}
+function renderSom(){
+  const b = document.getElementById('somBtn'); if(!b) return;
+  b.setAttribute('aria-pressed', somLigado);
+  b.setAttribute('aria-label', somLigado ? 'Som ligado' : 'Som desligado');
+  b.innerHTML = somLigado
+    ? '<svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M4 7.5h2.8L10.5 4v12L6.8 12.5H4z" fill="currentColor"/><path d="M13.2 7.2a4 4 0 010 5.6M15.4 5a7 7 0 010 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    : '<svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M4 7.5h2.8L10.5 4v12L6.8 12.5H4z" fill="currentColor"/><path d="M13.4 8l4 4M17.4 8l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+}
+function miado(t0, tom, dur, vol){
+  const c = audio(); if(!c) return;
+  const t = c.currentTime + (t0||0), d = dur||.72, k = tom||1;
+  const osc = c.createOscillator(); osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(430*k, t);
+  osc.frequency.exponentialRampToValueAtTime(780*k, t+d*.17);
+  osc.frequency.setValueAtTime(780*k, t+d*.42);
+  osc.frequency.exponentialRampToValueAtTime(320*k, t+d*.92);
+  const lfo = c.createOscillator(); lfo.frequency.value = 17;
+  const lg = c.createGain(); lg.gain.value = 16*k; lfo.connect(lg); lg.connect(osc.frequency);
+  const f1 = c.createBiquadFilter(); f1.type='bandpass'; f1.Q.value=5;
+  f1.frequency.setValueAtTime(780*k,t); f1.frequency.linearRampToValueAtTime(980*k, t+d*.9);
+  const f2 = c.createBiquadFilter(); f2.type='bandpass'; f2.Q.value=7;
+  f2.frequency.setValueAtTime(2350*k,t); f2.frequency.exponentialRampToValueAtTime(900*k, t+d*.9);
+  const g = c.createGain(); const v = vol||.42;
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v, t+.07);
+  g.gain.setValueAtTime(v, t+d*.5); g.gain.exponentialRampToValueAtTime(.0001, t+d);
+  osc.connect(f1); osc.connect(f2); f1.connect(g); f2.connect(g); g.connect(master);
+  lfo.start(t); lfo.stop(t+d); osc.start(t); osc.stop(t+d+.02);
+}
+/* Gato: agudo, curto e forte. */
+function somGato(){ if(somLigado){ miado(0,1.45,.34,.7); miado(.02,1.45,.34,.35); } }
+/* Gato Aleijado: grave, longo e forte. */
+function somAleijado(){
+  if(!somLigado) return;
+  miado(0,.52,1.7,.7); miado(.03,.52,1.7,.35);
+}
+/* Vitória e Reiniciada vêm de arquivos de áudio (pasta sounds/). */
+const buffersSom = {};
+function carregarSom(nome){
+  fetch('sounds/'+nome+'.mp3').then(r => r.arrayBuffer()).then(ab => {
+    const c = audio(); if(!c) return;
+    c.decodeAudioData(ab, b => { buffersSom[nome] = b; }, () => {});
+  }).catch(() => {});
+}
+function tocarArquivo(nome, vol){
+  const b = buffersSom[nome]; if(!b) return false;
+  const c = audio(); if(!c) return false;
+  const src = c.createBufferSource(); src.buffer = b;
+  const g = c.createGain(); g.gain.value = vol || 1;
+  src.connect(g); g.connect(master); src.start();
+  return true;
+}
+function somReiniciada(){
+  if(!somLigado) return;
+  tocarArquivo('reiniciada');
+}
+function somVitoria(){
+  if(!somLigado) return;
+  if(tocarArquivo('vitoria')) return;     // arquivo carregado: toca ele
+  const c = audio(); if(!c) return; const t = c.currentTime;   // senão, o toque sintetizado antigo
+  [0,.11,.22,.36].forEach((dt,i)=>{
+    const f = [523.25,659.25,783.99,1046.5][i];
+    const o = c.createOscillator(); o.type='triangle'; o.frequency.value=f;
+    const o2 = c.createOscillator(); o2.type='sine'; o2.frequency.value=f*2;
+    const g = c.createGain(); const v = i===3?.34:.26;
+    g.gain.setValueAtTime(.0001,t+dt); g.gain.exponentialRampToValueAtTime(v,t+dt+.02);
+    g.gain.exponentialRampToValueAtTime(.0001, t+dt+(i===3?.75:.3));
+    const g2 = c.createGain(); g2.gain.value=.25; o2.connect(g2); g2.connect(g);
+    o.connect(g); g.connect(master);
+    o.start(t+dt); o.stop(t+dt+.8); o2.start(t+dt); o2.stop(t+dt+.8);
+  });
+}
+
+
+somLigado = true;
+carregarSom('vitoria'); carregarSom('reiniciada');
+</script></body></html>
