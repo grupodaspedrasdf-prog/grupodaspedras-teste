@@ -157,36 +157,36 @@ function miado(t0, tom, dur, vol){
   osc.connect(f1); osc.connect(f2); f1.connect(g); f2.connect(g); g.connect(master);
   lfo.start(t); lfo.stop(t+d); osc.start(t); osc.stop(t+d+.02);
 }
-/* Gato: agudo, curto e forte. */
-function somGato(){ if(somLigado){ miado(0,1.45,.34,.7); miado(.02,1.45,.34,.35); } }
-/* Gato Aleijado: grave, longo e forte. */
+/* Gato, Vitória e Reiniciada tocam arquivos da pasta sounds/ (gato.mp3,
+   vitoria.mp3, reiniciada.mp3). Para trocar um som, basta trocar o arquivo
+   mantendo o nome. Se o arquivo não tocar, entra o som sintetizado. */
+const arquivosSom = {};
+function carregarSom(nome){
+  try{ const a = new Audio('sounds/'+nome+'.mp3'); a.preload = 'auto'; a.load(); arquivosSom[nome] = a; }catch(e){}
+}
+function tocarArquivo(nome, reserva){
+  const a = arquivosSom[nome];
+  if(!a){ if(reserva) reserva(); return; }
+  try{
+    a.pause(); a.currentTime = 0; a.volume = 1;
+    const p = a.play();
+    if(p && p.catch) p.catch(() => { if(reserva) reserva(); });
+  }catch(e){ if(reserva) reserva(); }
+}
+function somGato(){ if(somLigado) tocarArquivo('gato', () => miado(0,1,.7,.42)); }
+/* Gato Aleijado: o miado triplo e grave do app original. */
 function somAleijado(){
   if(!somLigado) return;
-  miado(0,.52,1.7,.7); miado(.03,.52,1.7,.35);
-}
-/* Vitória e Reiniciada vêm de arquivos de áudio (pasta sounds/). */
-const buffersSom = {};
-function carregarSom(nome){
-  fetch('sounds/'+nome+'.mp3').then(r => r.arrayBuffer()).then(ab => {
-    const c = audio(); if(!c) return;
-    c.decodeAudioData(ab, b => { buffersSom[nome] = b; }, () => {});
-  }).catch(() => {});
-}
-function tocarArquivo(nome, vol){
-  const b = buffersSom[nome]; if(!b) return false;
-  const c = audio(); if(!c) return false;
-  const src = c.createBufferSource(); src.buffer = b;
-  const g = c.createGain(); g.gain.value = vol || 1;
-  src.connect(g); g.connect(master); src.start();
-  return true;
+  miado(0,.72,1.05,.45); miado(.5,.9,.8,.4); miado(.95,1.15,.75,.36);
 }
 function somReiniciada(){
-  if(!somLigado) return;
-  tocarArquivo('reiniciada');
+  if(somLigado) tocarArquivo('reiniciada', () => miado(0,.6,.9,.4));
 }
 function somVitoria(){
+  if(somLigado) tocarArquivo('vitoria', somVitoriaSint);
+}
+function somVitoriaSint(){
   if(!somLigado) return;
-  if(tocarArquivo('vitoria')) return;     // arquivo carregado: toca ele
   const c = audio(); if(!c) return; const t = c.currentTime;   // senão, o toque sintetizado antigo
   [0,.11,.22,.36].forEach((dt,i)=>{
     const f = [523.25,659.25,783.99,1046.5][i];
@@ -1232,7 +1232,7 @@ renderSom(); renderRank(); renderRoom(); renderTable(); renderHist(); renderZera
 if(!gerenciar) toggleManage(), toggleManage();   // preenche os textos do botão Gerenciar
 if(tinha && game && !game.fim){ renderLive(); go('s-live'); toast('Partida em andamento recuperada'); }
 else if(tinha && game && game.fim){ renderLive(); showSummary(); toast('Resumo da partida recuperado'); }
-carregarSom('vitoria'); carregarSom('reiniciada');
+carregarSom('gato'); carregarSom('vitoria'); carregarSom('reiniciada');
 salvar();
 sincronizar();
 
