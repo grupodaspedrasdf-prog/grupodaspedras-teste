@@ -174,8 +174,11 @@ function tocarArquivo(nome, reserva){
   }catch(e){ if(reserva) reserva(); }
 }
 function somGato(){ if(somLigado) tocarArquivo('gato', () => miado(0,1,.7,.42)); }
-/* Gato Aleijado: o miado triplo e grave do app original. */
+/* Gato Aleijado: arquivo aleijado.mp3; reserva = miado triplo original. */
 function somAleijado(){
+  if(somLigado) tocarArquivo('aleijado', somAleijadoSint);
+}
+function somAleijadoSint(){
   if(!somLigado) return;
   miado(0,.72,1.05,.45); miado(.5,.9,.8,.4); miado(.95,1.15,.75,.36);
 }
@@ -1232,7 +1235,7 @@ renderSom(); renderRank(); renderRoom(); renderTable(); renderHist(); renderZera
 if(!gerenciar) toggleManage(), toggleManage();   // preenche os textos do botão Gerenciar
 if(tinha && game && !game.fim){ renderLive(); go('s-live'); toast('Partida em andamento recuperada'); }
 else if(tinha && game && game.fim){ renderLive(); showSummary(); toast('Resumo da partida recuperado'); }
-carregarSom('gato'); carregarSom('vitoria'); carregarSom('reiniciada');
+carregarSom('gato'); carregarSom('aleijado'); carregarSom('vitoria'); carregarSom('reiniciada');
 salvar();
 sincronizar();
 
