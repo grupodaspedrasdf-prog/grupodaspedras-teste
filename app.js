@@ -157,12 +157,12 @@ function miado(t0, tom, dur, vol){
   osc.connect(f1); osc.connect(f2); f1.connect(g); f2.connect(g); g.connect(master);
   lfo.start(t); lfo.stop(t+d); osc.start(t); osc.stop(t+d+.02);
 }
-/* Gato, Vitória e Reiniciada tocam arquivos da pasta sounds/ (gato.mp3,
+/* Gato, Vitória e Reiniciada tocam arquivos da raiz (gato.mp3,
    vitoria.mp3, reiniciada.mp3). Para trocar um som, basta trocar o arquivo
    mantendo o nome. Se o arquivo não tocar, entra o som sintetizado. */
 const arquivosSom = {};
 function carregarSom(nome){
-  try{ const a = new Audio('sounds/'+nome+'.mp3'); a.preload = 'auto'; a.load(); arquivosSom[nome] = a; }catch(e){}
+  try{ const a = new Audio(nome+'.mp3'); a.preload = 'auto'; a.load(); arquivosSom[nome] = a; }catch(e){}
 }
 function tocarArquivo(nome, reserva){
   const a = arquivosSom[nome];

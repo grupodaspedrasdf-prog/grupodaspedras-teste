@@ -5,7 +5,7 @@
    - Com internet: sempre a versão mais recente (e o cache é atualizado).
    - Sem internet, ou rede lenta (mais de 3s): entra o cache e o app abre igual.
    Ao publicar uma versão nova, mude o número do CACHE. */
-const CACHE = 'pedras-teste-v3';
+const CACHE = 'pedras-teste-v4';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -13,14 +13,14 @@ const ARQUIVOS = [
   './app.js',
   './sync.js',
   './manifest.webmanifest',
-  './icons/logo.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
-  './sounds/gato.mp3',
-  './sounds/aleijado.mp3',
-  './sounds/vitoria.mp3',
-  './sounds/reiniciada.mp3'
+  './logo.png',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './gato.mp3',
+  './aleijado.mp3',
+  './vitoria.mp3',
+  './reiniciada.mp3'
 ];
 const ESPERA_REDE = 3000;
 
